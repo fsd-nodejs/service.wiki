@@ -20,3 +20,65 @@ import 'tsconfig-paths/register';
 ```
 
 ## config 中 match 和 ignore 不生效
+在 midway 1.x 中，基于 egg.js 作为下层框架，在中间件配置里面，可以设置 match/ignore 对特殊的路径进行启用/屏蔽操作
+`src/config/config.default.ts`
+```typescript
+  config.jwt = {
+    enable: true,
+    client: {
+      secret: '123456',
+    },
+    ignore: ['/auth/login', '/ping'],
+  }
+```
+
+如上，在 midway 2.x 中是不起作用的。原因 [midwayjs/packeges/web/app.js#didLoad](https://github.com/midwayjs/midway/blob/7401cfbd881b958108474eaa32a17bfa8d35c3cf/packages/web/app.js) 这个函数没有写这块逻辑。
+
+将 midway 依赖版本更新到2.3.12后可以解决这问题。下面是核心代码 [midway/packages/web/app.js#L19](https://github.com/midwayjs/midway/blob/b541dc0a5437c172d835d215022096bbb2a4889e/packages/web/app.js#L19)
+```typescript
+  async didLoad() {
+    // 这里的逻辑是为了兼容老 cluster 模式
+    if (this.app.options['isClusterMode'] !== false) {
+      this.framework = new Framework().configure({
+        processType: 'application',
+        app: this.app,
+        globalConfig: this.app.config,
+      });
+      Bootstrap.configure({
+        baseDir: this.app.appDir,
+      }).load(this.framework);
+      await Bootstrap.run();
+      this.app.options['webFramework'] = this.framework;
+    }
+
+    // 等 midway 加载完成后，再去 use 中间件
+    for (const name of this.appMiddleware) {
+      if (this.app.getApplicationContext().registry.hasDefinition(name)) {
+        const mwIns = await this.app.generateMiddleware(name);
+        this.app.use(mwIns);
+      } else {
+        // egg
+        const options = this.app.config[name];
+        if (options.enable === false) {
+          continue;
+        }
+        // support options.match and options.ignore
+        const mw = this.app.middlewares[name](options);
+        if (!options.match && !options.ignore) {
+          this.app.use(mw);
+        } else {
+          const match = pathMatching(options);
+          const fn = (ctx, next) => {
+            if (!match(ctx)) return next();
+            return mw(ctx, next);
+          };
+          fn._name = mw._name + 'middlewareWrapper';
+          this.app.use(fn);
+        }
+      }
+    }
+  }
+```
+
+特别注意的一点，如果有自定义的中间件，在 `config.middleware` 中使用时，如果没有为该中间件配置 enable 属性，启动是会抛错的
+

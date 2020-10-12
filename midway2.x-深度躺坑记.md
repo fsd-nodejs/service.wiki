@@ -5,3 +5,18 @@
 
 ## 目录别名映射
 在 JS/TS 项目中，我们都喜欢配置路径别名，以便于深层减少 `../../` 都使用，使得 import 的时候，代码显得更简洁一些。
+在 midway 1.x 中，按照官方文档[在 tsconfig.json 中配置了 paths 无效](https://eggjs.org/zh-cn/tutorials/typescript.html#%E5%9C%A8-tsconfigjson-%E4%B8%AD%E9%85%8D%E7%BD%AE%E4%BA%86-paths-%E6%97%A0%E6%95%88) 配置即可
+
+而在 midway 2.x 中，情况有些变化，项目启动最先加载的文件不再是 `plugin.ts` 而是 `configuration.ts`。
+所以更改配置的位置即可
+
+`src/configuration.ts`
+```typescript
+// eslint-disable-next-line node/no-unpublished-import
+import 'tsconfig-paths/register';
+.
+.
+.
+```
+
+## config 中 match 和 ignore 不生效

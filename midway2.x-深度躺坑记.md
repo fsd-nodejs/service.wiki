@@ -84,4 +84,15 @@ import 'tsconfig-paths/register';
 
 <img width="700" alt="FFA7A25C-F1A0-4BFA-8B33-1FBD6D63E260" src="https://user-images.githubusercontent.com/10667077/95745078-09f4de80-0cc7-11eb-827c-357159296fd5.png">
 
+## midway 启动报错
+出现错误 
+```bash
+TypeError: Cannot convert undefined or null to object
+```
+<img width="700" alt="95828391-850dd180-0d67-11eb-95ec-196f66596de1" src="https://user-images.githubusercontent.com/10667077/95828391-850dd180-0d67-11eb-95ec-196f66596de1.png">
 
+出现这个问题的原因是，受 `@midwayjs/orm` 依赖到影响，`@midwayjs/core` 内声明的 `MidwayFrameworkType` 在依赖包安装到 node_modules 后，由于内外包到引用问题，为 undefined. (也就是说没有安装到正确到版本)
+
+<img width="700" alt="95828998-42002e00-0d68-11eb-85ab-3ec69bdb38ea" src="https://user-images.githubusercontent.com/10667077/95828998-42002e00-0d68-11eb-85ab-3ec69bdb38ea.png">
+
+不过该问题现在已经修复了。

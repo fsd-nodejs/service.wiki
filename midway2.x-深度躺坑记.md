@@ -80,5 +80,8 @@ import 'tsconfig-paths/register';
   }
 ```
 
-特别注意的一点，如果有自定义的中间件，在 `config.middleware` 中使用时，如果没有为该中间件配置 enable 属性，启动是会抛错的
+特别注意的一点，如果有自定义的中间件，在 `config.middleware` 中使用时，如果没有为该中间件配置 enable 属性，启动是会抛错的。截止2020/10/13日小编已经修复该问题，查看PR: [fix: when middleware config options is undefined, options.match](https://github.com/midwayjs/midway/pull/670)
+
+<img width="700" alt="FFA7A25C-F1A0-4BFA-8B33-1FBD6D63E260" src="https://user-images.githubusercontent.com/10667077/95745078-09f4de80-0cc7-11eb-827c-357159296fd5.png">
+
 

@@ -20,6 +20,7 @@ import 'tsconfig-paths/register';
 .
 ```
 
+
 ## config 中 match 和 ignore 不生效
 在 midway 1.x 中，基于 egg.js 作为下层框架，在中间件配置里面，可以设置 match/ignore 对特殊的路径进行启用/屏蔽操作
 `src/config/config.default.ts`
@@ -31,6 +32,23 @@ import 'tsconfig-paths/register';
     },
     ignore: ['/auth/login', '/ping'],
   }
+```
+
+### 注意事项
+在`npm run test`的时候，这个配置是无效的。需要在项目根目录建立一个文件 `jest.config.js`，指定moduleNameMapper的配置
+内容如下:
+```javascript
+const path = require('path');
+
+module.exports = {
+  preset: 'ts-jest',
+  testEnvironment: 'node',
+  testPathIgnorePatterns: ['<rootDir>/test/fixtures'],
+  coveragePathIgnorePatterns: ['<rootDir>/test/'],
+  moduleNameMapper: {
+    "^@/(.*)$": '<rootDir>src/$1'
+  }
+};
 ```
 
 如上，在 midway 2.x 中是不起作用的。原因 [midwayjs/packeges/web/app.js#didLoad](https://github.com/midwayjs/midway/blob/7401cfbd881b958108474eaa32a17bfa8d35c3cf/packages/web/app.js) 这个函数没有写这块逻辑。

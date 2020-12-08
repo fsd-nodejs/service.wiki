@@ -1,3 +1,4 @@
+该文档已迁移至 [https://github.com/fsd-nodejs/service-mw2/wiki](https://github.com/fsd-nodejs/service-mw2/wiki/midway2.x-%E6%B7%B1%E5%BA%A6%E8%BA%BA%E5%9D%91%E8%AE%B0(%E6%8C%81%E7%BB%AD%E6%9B%B4%E6%96%B0))
 ## 前言
 小编曾是 Koa 的 Contributor。也基于 Koa 自己搭建过 Web 框架，整过亿级流量的服务，单台4和机器 QPS 去到15000(前面就简单水一下……^_^)
 
